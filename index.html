@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyGroup - MVP</title>
+  <script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+      color: #1a2744;
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .header {
+      background: #1a2744;
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .logo span {
+      color: #3b82f6;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: white;
+    }
+
+    .wallet-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .wallet-btn:hover {
+      background: #2563eb;
+    }
+
+    .wallet-info {
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wallet-info.active {
+      display: flex;
+    }
+
+    .wallet-address {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .token-balance {
+      background: rgba(16, 185, 129, 0.2);
+      color: #10b981;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .disconnect-btn {
+      background: transparent;
+      color: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .disconnect-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .get-tokens-btn {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 12px;
+      transition: background 0.2s;
+    }
+
+    .get-tokens-btn:hover {
+      background: #059669;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #1a2744 0%, #1e3a5f 100%);
+      color: white;
+      padding: 80px 40px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -2px;
+    }
+
+    .hero p {
+      font-size: 20px;
+      color: rgba(255,255,255,0.8);
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 64px;
+      margin-top: 48px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 48px;
+      font-weight: 800;
+      color: #3b82f6;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: rgba(255,255,255,0.7);
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a2744;
+    }
+
+    .create-btn {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .create-btn:hover {
+      background: #059669;
+    }
+
+    /* Study Groups Grid */
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 24px;
+    }
+
+    .group-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .group-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .group-card.token-gated {
+      border-color: #3b82f6;
+    }
+
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    .group-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a2744;
+      margin-bottom: 8px;
+    }
+
+    .group-subject {
+      font-size: 14px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .token-badge {
+      background: #3b82f6;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .group-description {
+      color: #64748b;
+      font-size: 15px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .group-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .tutor-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tutor-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .tutor-name {
+      font-weight: 600;
+      color: #1a2744;
+      font-size: 14px;
+    }
+
+    .reputation {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stars {
+      color: #f59e0b;
+      font-size: 16px;
+    }
+
+    .rating-count {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .join-btn {
+      background: #1a2744;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 16px;
+      transition: background 0.2s;
+    }
+
+    .join-btn:hover {
+      background: #0f1729;
+    }
+
+    .join-btn.token-required {
+      background: #3b82f6;
+    }
+
+    .join-btn.token-required:hover {
+      background: #2563eb;
+    }
+
+    .price-tag {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .price-label {
+      color: #64748b;
+    }
+
+    .price-value {
+      font-weight: 700;
+      color: #10b981;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 480px;
+      width: 90%;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a2744;
+      margin-bottom: 16px;
+    }
+
+    .modal-text {
+      color: #64748b;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+
+    .modal-btn.primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .modal-btn.secondary {
+      background: #e2e8f0;
+      color: #1a2744;
+    }
+
+    /* Footer */
+    .footer {
+      background: #1a2744;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      padding: 32px;
+      margin-top: 64px;
+    }
+
+    .footer p {
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">Study<span>Group</span></div>
+    <div class="nav-links">
+      <a href="#">Browse</a>
+      <a href="#">My Groups</a>
+      <a href="#">Leaderboard</a>
+    </div>
+    <button class="wallet-btn" id="connectWalletBtn" onclick="connectWallet()">Connect Wallet</button>
+    <div class="wallet-info" id="walletInfo">
+      <span class="wallet-address" id="walletAddress"></span>
+      <span class="token-balance" id="tokenBalance">0 STUDY</span>
+      <button class="get-tokens-btn" onclick="getTestTokens()">Get Test Tokens</button>
+      <button class="disconnect-btn" onclick="disconnectWallet()">Disconnect</button>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Learn Together, Earn Together</h1>
+    <p>Join token-gated study groups, build your on-chain reputation, and earn rewards for helping classmates succeed.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-value">24</div>
+        <div class="stat-label">Active Groups</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">156</div>
+        <div class="stat-label">Students</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">2.4K</div>
+        <div class="stat-label">Tokens Earned</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Study Groups</h2>
+      <button class="create-btn">+ Create Group</button>
+    </div>
+
+    <div class="groups-grid">
+      <!-- Group 1 - Token Gated -->
+      <div class="group-card token-gated">
+        <div class="group-header">
+          <div>
+            <h3 class="group-title">Data Structures & Algorithms</h3>
+            <div class="group-subject">Computer Science • CS 201</div>
+          </div>
+          <span class="token-badge">🔒 Token Required</span>
+        </div>
+        <p class="group-description">Master algorithms through peer-led problem solving. Weekly coding challenges and group discussions.</p>
+        <div class="price-tag">
+          <span class="price-label">Access Fee</span>
+          <span class="price-value">10 STUDY</span>
+        </div>
+        <div class="group-meta">
+          <div class="tutor-info">
+            <div class="tutor-avatar">AS</div>
+            <div class="tutor-name">Alex Chen</div>
+          </div>
+          <div class="reputation">
+            <span class="stars">★★★★★</span>
+            <span class="rating-count">4.9 (23)</span>
+          </div>
+        </div>
+        <button class="join-btn token-required" onclick="joinGroup(10, 'Data Structures & Algorithms')">Join Group</button>
+      </div>
+
+      <!-- Group 2 - Token Gated -->
+      <div class="group-card token-gated">
+        <div class="group-header">
+          <div>
+            <h3 class="group-title">Calculus II Study Circle</h3>
+            <div class="group-subject">Mathematics • MATH 202</div>
+          </div>
+          <span class="token-badge">🔒 Token Required</span>
+        </div>
+        <p class="group-description">Conquer integrals and series together. Practice problems with step-by-step walkthrough explanations.</p>
+        <div class="price-tag">
+          <span class="price-label">Access Fee</span>
+          <span class="price-value">5 STUDY</span>
+        </div>
+        <div class="group-meta">
+          <div class="tutor-info">
+            <div class="tutor-avatar">SM</div>
+            <div class="tutor-name">Sarah Miller</div>
+          </div>
+          <div class="reputation">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-count">4.7 (18)</span>
+          </div>
+        </div>
+        <button class="join-btn token-required" onclick="joinGroup(5, 'Calculus II Study Circle')">Join Group</button>
+      </div>
+
+      <!-- Group 3 - Free -->
+      <div class="group-card">
+        <div class="group-header">
+          <div>
+            <h3 class="group-title">Intro to Physics</h3>
+            <div class="group-subject">Physics • PHYS 101</div>
+          </div>
+        </div>
+        <p class="group-description">Beginner-friendly physics concepts. Great for first-year students building foundational knowledge.</p>
+        <div class="price-tag">
+          <span class="price-label">Access Fee</span>
+          <span class="price-value">Free</span>
+        </div>
+        <div class="group-meta">
+          <div class="tutor-info">
+            <div class="tutor-avatar">JW</div>
+            <div class="tutor-name">James Wilson</div>
+          </div>
+          <div class="reputation">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-count">4.5 (31)</span>
+          </div>
+        </div>
+        <button class="join-btn" onclick="joinGroup(0, 'Intro to Physics')">Join Group</button>
+      </div>
+
+      <!-- Group 4 - Token Gated -->
+      <div class="group-card token-gated">
+        <div class="group-header">
+          <div>
+            <h3 class="group-title">Organic Chemistry Prep</h3>
+            <div class="group-subject">Chemistry • CHEM 301</div>
+          </div>
+          <span class="token-badge">🔒 Token Required</span>
+        </div>
+        <p class="group-description">Reaction mechanisms and synthesis strategies. Exam-focused sessions with practice problems.</p>
+        <div class="price-tag">
+          <span class="price-label">Access Fee</span>
+          <span class="price-value">15 STUDY</span>
+        </div>
+        <div class="group-meta">
+          <div class="tutor-info">
+            <div class="tutor-avatar">EP</div>
+            <div class="tutor-name">Emma Park</div>
+          </div>
+          <div class="reputation">
+            <span class="stars">★★★★★</span>
+            <span class="rating-count">5.0 (12)</span>
+          </div>
+        </div>
+        <button class="join-btn token-required" onclick="joinGroup(15, 'Organic Chemistry Prep')">Join Group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h3 class="modal-title">Token-Gated Access</h3>
+      <p class="modal-text">This group requires 10 STUDY tokens to join. Your reputation score will be recorded on-chain when you participate.</p>
+      <div class="modal-actions">
+        <button class="modal-btn secondary" onclick="hideModal()">Cancel</button>
+        <button class="modal-btn primary" onclick="hideModal()">Purchase & Join</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>StudyGroup — Token-gated study groups with on-chain reputation</p>
+  </div>
+
+  <script>
+    // State
+    let walletAddress = null;
+    let tokenBalance = 0;
+    let reputation = 0;
+    const ACCESS_TOKEN_MINT = 'STUDY_TOKEN_MINT_ADDRESS'; // Replace with actual token mint
+
+    // Check if Phantom is installed
+    function getPhantomProvider() {
+      if ('solana' in window) {
+        const provider = window.solana;
+        if (provider.isPhantom) {
+          return provider;
+        }
+      }
+      return null;
+    }
+
+    // Connect wallet (with mock fallback for demo)
+    async function connectWallet() {
+      const provider = getPhantomProvider();
+
+      // Try Phantom first
+      if (provider) {
+        try {
+          const response = await provider.connect();
+          walletAddress = response.publicKey.toString();
+          updateWalletUI();
+          loadUserData();
+          console.log('Connected to Phantom wallet:', walletAddress);
+          return;
+        } catch (err) {
+          console.error('Phantom connection failed:', err);
+        }
+      }
+
+      // Fallback: Mock wallet for demo
+      walletAddress = 'Demo' + Math.random().toString(36).substring(2, 6);
+      updateWalletUI();
+      loadUserData();
+      console.log('Using mock wallet for demo:', walletAddress);
+      alert('Using mock wallet for demo (Phantom not connected)');
+    }
+
+    function updateWalletUI() {
+      document.getElementById('connectWalletBtn').style.display = 'none';
+      document.getElementById('walletInfo').classList.add('active');
+      document.getElementById('walletAddress').textContent =
+        walletAddress.slice(0, 4) + '...' + walletAddress.slice(-4);
+    }
+
+    // Disconnect wallet
+    function disconnectWallet() {
+      const provider = getPhantomProvider();
+      if (provider) {
+        provider.disconnect();
+      }
+      
+      walletAddress = null;
+      tokenBalance = 0;
+      
+      // Update UI
+      document.getElementById('connectWalletBtn').style.display = 'block';
+      document.getElementById('walletInfo').classList.remove('active');
+      document.getElementById('tokenBalance').textContent = '0 STUDY';
+      
+      console.log('Disconnected from wallet');
+    }
+
+    // Load user data (simplified for MVP - uses localStorage)
+    function loadUserData() {
+      if (!walletAddress) return;
+      
+      // In production, this would fetch from on-chain data
+      const storedBalance = localStorage.getItem(`balance_${walletAddress}`);
+      const storedReputation = localStorage.getItem(`reputation_${walletAddress}`);
+      
+      tokenBalance = storedBalance ? parseInt(storedBalance) : 0;
+      reputation = storedReputation ? parseInt(storedReputation) : 0;
+      
+      document.getElementById('tokenBalance').textContent = `${tokenBalance} STUDY`;
+    }
+
+    // Check if user has access tokens
+    function hasAccessTokens(requiredAmount) {
+      return tokenBalance >= requiredAmount;
+    }
+
+    // Get test tokens (for demo/ideathon purposes)
+    function getTestTokens() {
+      if (!walletAddress) {
+        alert('Please connect your wallet first');
+        return;
+      }
+
+      // Add 50 test tokens (simplified for MVP)
+      tokenBalance += 50;
+      localStorage.setItem(`balance_${walletAddress}`, tokenBalance);
+      document.getElementById('tokenBalance').textContent = `${tokenBalance} STUDY`;
+      
+      alert('Received 50 test STUDY tokens for demo!');
+      console.log('Added 50 test tokens to wallet:', walletAddress);
+    }
+
+    // Join group with token gating
+    function joinGroup(requiredTokens, groupName) {
+      if (!walletAddress) {
+        alert('Please connect your wallet first');
+        return;
+      }
+
+      if (!hasAccessTokens(requiredTokens)) {
+        showModal();
+        return;
+      }
+
+      // Deduct tokens (simplified for MVP)
+      tokenBalance -= requiredTokens;
+      localStorage.setItem(`balance_${walletAddress}`, tokenBalance);
+      document.getElementById('tokenBalance').textContent = `${tokenBalance} STUDY`;
+      
+      // Add reputation for joining
+      reputation += 1;
+      localStorage.setItem(`reputation_${walletAddress}`, reputation);
+      
+      alert(`Successfully joined ${groupName}! ${requiredTokens} STUDY tokens deducted.`);
+    }
+
+    // Modal functions
+    function showModal() {
+      document.getElementById('modal').classList.add('active');
+    }
+
+    function hideModal() {
+      document.getElementById('modal').classList.remove('active');
+    }
+
+    // Initialize - check if already connected
+    window.addEventListener('load', async () => {
+      const provider = getPhantomProvider();
+      if (provider && provider.isConnected) {
+        try {
+          const response = await provider.connect({ onlyIfTrusted: true });
+          walletAddress = response.publicKey.toString();
+          
+          document.getElementById('connectWalletBtn').style.display = 'none';
+          document.getElementById('walletInfo').classList.add('active');
+          document.getElementById('walletAddress').textContent = 
+            walletAddress.slice(0, 4) + '...' + walletAddress.slice(-4);
+          
+          loadUserData();
+        } catch (err) {
+          console.log('Auto-connect failed:', err);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
